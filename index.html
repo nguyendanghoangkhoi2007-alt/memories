@@ -1,0 +1,971 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memories - Your Personal Space</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f7f5f2;
+    color: #292522;
+}
+
+header {
+    text-align: center;
+    padding: 40px 15px 25px;
+}
+
+header h1 {
+    font-family: Georgia, serif;
+    font-size: 45px;
+    font-weight: normal;
+}
+
+header p {
+    color: #817a73;
+    margin-top: 10px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px #0000000a;
+}
+
+.auth-box {
+    max-width: 420px;
+    margin: 30px auto;
+}
+
+h2 {
+    margin-bottom: 20px;
+    font-family: Georgia, serif;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    margin: 8px 0 15px;
+    font-size: 15px;
+}
+
+textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+button {
+    border: none;
+    padding: 12px 18px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:disabled {
+    opacity: .5;
+}
+
+.primary {
+    background: #986b55;
+    color: white;
+}
+
+.secondary {
+    background: #eee8e2;
+    color: #292522;
+}
+
+.danger {
+    background: #faeaea;
+    color: #b94b4b;
+}
+
+.full {
+    width: 100%;
+}
+
+.tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.tabs button {
+    flex: 1;
+}
+
+.tabs .active {
+    background: #986b55;
+    color: white;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.error {
+    color: #b94b4b;
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+.success {
+    color: #39845a;
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+}
+
+.memory {
+    background: white;
+    border-radius: 13px;
+    padding: 20px;
+    margin-top: 15px;
+    border: 1px solid #eee;
+}
+
+.memory h3 {
+    font-family: Georgia, serif;
+    font-size: 23px;
+    margin-bottom: 10px;
+}
+
+.memory p {
+    white-space: pre-wrap;
+    line-height: 1.6;
+    color: #6f6862;
+    overflow-wrap: anywhere;
+}
+
+.memory small {
+    color: #986b55;
+    display: block;
+    margin-bottom: 12px;
+}
+
+.memory-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.memory-buttons button {
+    flex: 1;
+}
+
+#status {
+    margin: 15px 0;
+    color: #817a73;
+    font-size: 13px;
+}
+
+footer {
+    text-align: center;
+    color: #817a73;
+    padding: 40px 10px;
+    font-size: 12px;
+}
+
+@media(max-width:500px) {
+    header h1 {
+        font-size: 36px;
+    }
+
+    .container {
+        padding: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Memories</h1>
+    <p>Every moment deserves to be remembered.</p>
+</header>
+
+<!-- LOGIN / REGISTER -->
+
+<section id="authSection" class="container">
+
+<div class="card auth-box">
+
+    <h2 id="authTitle">Welcome Back</h2>
+
+    <div class="tabs">
+        <button id="loginTab" class="active">Đăng nhập</button>
+        <button id="registerTab" class="secondary">Đăng ký</button>
+    </div>
+
+    <form id="authForm">
+
+        <div id="nameGroup" class="hidden">
+            <label>Họ và tên</label>
+            <input id="name" placeholder="Nhập họ tên">
+        </div>
+
+        <label>Email</label>
+        <input
+            id="email"
+            type="email"
+            placeholder="example@gmail.com"
+            required
+        >
+
+        <label>Mật khẩu</label>
+        <input
+            id="password"
+            type="password"
+            placeholder="Ít nhất 8 ký tự"
+            minlength="8"
+            required
+        >
+
+        <div id="confirmGroup" class="hidden">
+            <label>Nhập lại mật khẩu</label>
+            <input
+                id="confirmPassword"
+                type="password"
+                minlength="8"
+            >
+        </div>
+
+        <button id="authButton" class="primary full">
+            Đăng nhập
+        </button>
+
+        <div id="authMessage" class="error"></div>
+
+    </form>
+
+</div>
+</section>
+
+<!-- MAIN APPLICATION -->
+
+<main id="mainSection" class="container hidden">
+
+    <div class="topbar">
+
+        <div>
+            <strong id="welcome"></strong>
+        </div>
+
+        <button id="logoutButton" class="secondary">
+            Đăng xuất
+        </button>
+
+    </div>
+
+    <div class="card">
+
+        <h2>My Memories ♡</h2>
+
+        <input
+            id="search"
+            type="search"
+            placeholder="Tìm kiếm kỷ niệm..."
+        >
+
+        <button id="addButton" class="primary full">
+            + Thêm kỷ niệm
+        </button>
+
+        <div id="status"></div>
+
+        <div id="memoryList"></div>
+
+    </div>
+
+</main>
+
+<!-- ADD / EDIT FORM -->
+
+<section id="editorSection" class="container hidden">
+
+    <div class="card">
+
+        <h2 id="editorTitle">Thêm kỷ niệm</h2>
+
+        <form id="memoryForm">
+
+            <label>Tiêu đề</label>
+            <input
+                id="memoryTitle"
+                maxlength="150"
+                placeholder="Tên kỷ niệm..."
+                required
+            >
+
+            <label>Nội dung</label>
+            <textarea
+                id="memoryText"
+                placeholder="Viết những điều bạn muốn lưu giữ..."
+            ></textarea>
+
+            <label>Ngày kỷ niệm</label>
+            <input id="memoryDate" type="date">
+
+            <div class="actions">
+
+                <button
+                    type="button"
+                    id="cancelButton"
+                    class="secondary"
+                >
+                    Hủy
+                </button>
+
+                <button
+                    type="submit"
+                    id="saveButton"
+                    class="primary"
+                >
+                    Lưu
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+<footer>
+    Memories © 2026 · Your moments, your story.
+</footer>
+
+<script>
+
+// =====================================
+// POCKETBASE CONFIGURATION
+// =====================================
+
+const PB_URL = "http://127.0.0.1:8090";
+
+const USERS = "users";
+const MEMORIES = "memories";
+
+let token = localStorage.getItem("pb_token") || "";
+
+let currentUser = JSON.parse(
+    localStorage.getItem("pb_user") || "null"
+);
+
+let memories = [];
+
+let mode = "login";
+let editingId = null;
+
+
+// =====================================
+// POCKETBASE API
+// =====================================
+
+async function api(path, options = {}) {
+
+    const headers = {};
+
+    if (token && options.auth !== false) {
+        headers.Authorization = token;
+    }
+
+    const config = {
+        method: options.method || "GET",
+        headers
+    };
+
+    if (options.body instanceof FormData) {
+        config.body = options.body;
+    }
+    else if (options.body) {
+        headers["Content-Type"] = "application/json";
+        config.body = JSON.stringify(options.body);
+    }
+
+    const response = await fetch(
+        PB_URL + path,
+        config
+    );
+
+    if (!response.ok) {
+
+        const data = await response.json();
+
+        const details = data.data
+            ? Object.entries(data.data)
+                .map(([key, value]) =>
+                    key + ": " + value.message
+                ).join("\n")
+            : "";
+
+        throw new Error(
+            (data.message || "Có lỗi xảy ra") +
+            (details ? "\n" + details : "")
+        );
+    }
+
+    if (response.status === 204) {
+        return null;
+    }
+
+    return response.json();
+}
+
+
+// =====================================
+// AUTHENTICATION
+// =====================================
+
+const authForm = document.getElementById("authForm");
+
+function setMode(value) {
+
+    mode = value;
+
+    const login = value === "login";
+
+    document.getElementById("loginTab")
+        .className = login ? "active" : "secondary";
+
+    document.getElementById("registerTab")
+        .className = login ? "secondary" : "active";
+
+    document.getElementById("authTitle").textContent =
+        login ? "Welcome Back" : "Create Account";
+
+    document.getElementById("authButton").textContent =
+        login ? "Đăng nhập" : "Đăng ký";
+
+    document.getElementById("nameGroup")
+        .classList.toggle("hidden", login);
+
+    document.getElementById("confirmGroup")
+        .classList.toggle("hidden", login);
+
+    document.getElementById("authMessage").textContent = "";
+}
+
+document.getElementById("loginTab").onclick =
+    () => setMode("login");
+
+document.getElementById("registerTab").onclick =
+    () => setMode("register");
+
+
+authForm.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const button = document.getElementById("authButton");
+    const message = document.getElementById("authMessage");
+
+    button.disabled = true;
+    message.textContent = "";
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    try {
+
+        let result;
+
+        if (mode === "register") {
+
+            const name = document.getElementById("name").value.trim();
+
+            const confirm = document.getElementById("confirmPassword").value;
+
+            if (password !== confirm) {
+                throw new Error("Mật khẩu nhập lại không khớp!");
+            }
+
+            if (!name) {
+                throw new Error("Vui lòng nhập họ tên.");
+            }
+
+            // CREATE ACCOUNT
+
+            await api(
+                `/api/collections/${USERS}/records`,
+                {
+                    method: "POST",
+                    auth: false,
+                    body: {
+                        name,
+                        email,
+                        password,
+                        passwordConfirm: confirm
+                    }
+                }
+            );
+        }
+
+        // LOGIN
+
+        result = await api(
+            `/api/collections/${USERS}/auth-with-password`,
+            {
+                method: "POST",
+                auth: false,
+                body: {
+                    identity: email,
+                    password
+                }
+            }
+        );
+
+        token = result.token;
+        currentUser = result.record;
+
+        localStorage.setItem("pb_token", token);
+
+        localStorage.setItem(
+            "pb_user",
+            JSON.stringify(currentUser)
+        );
+
+        authForm.reset();
+
+        openApplication();
+
+    } catch (error) {
+
+        message.textContent = error.message;
+
+    } finally {
+
+        button.disabled = false;
+
+        button.textContent =
+            mode === "login" ? "Đăng nhập" : "Đăng ký";
+    }
+
+});
+
+
+// =====================================
+// SHOW APPLICATION
+// =====================================
+
+function openApplication() {
+
+    document.getElementById("authSection")
+        .classList.add("hidden");
+
+    document.getElementById("editorSection")
+        .classList.add("hidden");
+
+    document.getElementById("mainSection")
+        .classList.remove("hidden");
+
+    document.getElementById("welcome").textContent =
+        "Xin chào, " +
+        (currentUser.name || currentUser.email) +
+        " ♡";
+
+    loadMemories();
+}
+
+
+// =====================================
+// LOGOUT
+// =====================================
+
+document.getElementById("logoutButton").onclick = function() {
+
+    token = "";
+    currentUser = null;
+    memories = [];
+
+    localStorage.removeItem("pb_token");
+    localStorage.removeItem("pb_user");
+
+    document.getElementById("mainSection")
+        .classList.add("hidden");
+
+    document.getElementById("editorSection")
+        .classList.add("hidden");
+
+    document.getElementById("authSection")
+        .classList.remove("hidden");
+
+    setMode("login");
+};
+
+
+// =====================================
+// LOAD MEMORIES
+// =====================================
+
+async function loadMemories() {
+
+    const status = document.getElementById("status");
+
+    status.textContent = "Đang tải dữ liệu...";
+
+    try {
+
+        const result = await api(
+            `/api/collections/${MEMORIES}/records?perPage=200&sort=-created`
+        );
+
+        memories = result.items || [];
+
+        status.textContent =
+            "Tổng cộng: " + memories.length + " kỷ niệm";
+
+        renderMemories();
+
+    } catch (error) {
+
+        status.textContent =
+            "Lỗi tải dữ liệu: " + error.message;
+
+    }
+}
+
+
+// =====================================
+// RENDER MEMORIES
+// =====================================
+
+function renderMemories() {
+
+    const list = document.getElementById("memoryList");
+
+    const keyword = document.getElementById("search")
+        .value.toLowerCase();
+
+    const filtered = memories.filter(item => {
+
+        return (
+            (item.title || "").toLowerCase().includes(keyword) ||
+            (item.text || "").toLowerCase().includes(keyword)
+        );
+
+    });
+
+    if (filtered.length === 0) {
+
+        list.innerHTML = `
+            <div style="text-align:center;padding:35px;color:#817a73">
+                Chưa có kỷ niệm nào ♡
+            </div>
+        `;
+
+        return;
+    }
+
+    list.innerHTML = filtered.map(item => `
+
+        <div class="memory">
+
+            <small>
+                ${escapeHTML(item.memory_date || "Chưa có ngày")}
+            </small>
+
+            <h3>${escapeHTML(item.title)}</h3>
+
+            <p>${escapeHTML(item.text || "")}</p>
+
+            <div class="memory-buttons">
+
+                <button
+                    class="secondary"
+                    data-edit="${escapeHTML(item.id)}"
+                >
+                    Sửa
+                </button>
+
+                <button
+                    class="danger"
+                    data-delete="${escapeHTML(item.id)}"
+                >
+                    Xóa
+                </button>
+
+            </div>
+
+        </div>
+
+    `).join("");
+
+}
+
+
+// =====================================
+// PREVENT HTML INJECTION
+// =====================================
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(
+        /[&<>"']/g,
+        char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]
+    );
+
+}
+
+
+// =====================================
+// ADD MEMORY
+// =====================================
+
+function openEditor() {
+
+    editingId = null;
+
+    document.getElementById("memoryForm").reset();
+
+    document.getElementById("editorTitle").textContent =
+        "Thêm kỷ niệm";
+
+    document.getElementById("mainSection")
+        .classList.add("hidden");
+
+    document.getElementById("editorSection")
+        .classList.remove("hidden");
+
+}
+
+document.getElementById("addButton").onclick = openEditor;
+
+
+// =====================================
+// EDIT MEMORY
+// =====================================
+
+document.getElementById("memoryList")
+    .addEventListener("click", async function(e) {
+
+        const edit = e.target.closest("[data-edit]");
+        const del = e.target.closest("[data-delete]");
+
+        if (edit) {
+
+            const item = memories.find(
+                m => m.id === edit.dataset.edit
+            );
+
+            if (!item) return;
+
+            editingId = item.id;
+
+            document.getElementById("memoryTitle").value =
+                item.title || "";
+
+            document.getElementById("memoryText").value =
+                item.text || "";
+
+            document.getElementById("memoryDate").value =
+                item.memory_date || "";
+
+            document.getElementById("editorTitle").textContent =
+                "Chỉnh sửa kỷ niệm";
+
+            document.getElementById("mainSection")
+                .classList.add("hidden");
+
+            document.getElementById("editorSection")
+                .classList.remove("hidden");
+        }
+
+        if (del) {
+
+            if (!confirm("Bạn chắc chắn muốn xóa kỷ niệm này?")) {
+                return;
+            }
+
+            try {
+
+                await api(
+                    `/api/collections/${MEMORIES}/records/${del.dataset.delete}`,
+                    { method: "DELETE" }
+                );
+
+                await loadMemories();
+
+            } catch (error) {
+
+                alert(error.message);
+
+            }
+        }
+
+    });
+
+
+// =====================================
+// SAVE MEMORY
+// =====================================
+
+document.getElementById("memoryForm")
+    .addEventListener("submit", async function(e) {
+
+        e.preventDefault();
+
+        const button = document.getElementById("saveButton");
+
+        button.disabled = true;
+
+        try {
+
+            const data = {
+
+                title: document.getElementById("memoryTitle").value.trim(),
+
+                text: document.getElementById("memoryText").value,
+
+                memory_date: document.getElementById("memoryDate").value,
+
+                user: currentUser.id
+
+            };
+
+            await api(
+                `/api/collections/${MEMORIES}/records` +
+                (editingId ? `/${editingId}` : ""),
+                {
+                    method: editingId ? "PATCH" : "POST",
+                    body: data
+                }
+            );
+
+            document.getElementById("editorSection")
+                .classList.add("hidden");
+
+            document.getElementById("mainSection")
+                .classList.remove("hidden");
+
+            editingId = null;
+
+            await loadMemories();
+
+        } catch (error) {
+
+            alert("Không lưu được: " + error.message);
+
+        } finally {
+
+            button.disabled = false;
+
+        }
+
+    });
+
+
+// =====================================
+// CANCEL
+// =====================================
+
+document.getElementById("cancelButton").onclick = function() {
+
+    document.getElementById("editorSection")
+        .classList.add("hidden");
+
+    document.getElementById("mainSection")
+        .classList.remove("hidden");
+
+    editingId = null;
+
+};
+
+
+// =====================================
+// SEARCH
+// =====================================
+
+document.getElementById("search").oninput = renderMemories;
+
+
+// =====================================
+// CHECK LOGIN SESSION
+// =====================================
+
+async function start() {
+
+    if (!token || !currentUser) {
+        setMode("login");
+        return;
+    }
+
+    try {
+
+        const result = await api(
+            `/api/collections/${USERS}/auth-refresh`,
+            { method: "POST" }
+        );
+
+        token = result.token;
+        currentUser = result.record;
+
+        localStorage.setItem("pb_token", token);
+
+        localStorage.setItem(
+            "pb_user",
+            JSON.stringify(currentUser)
+        );
+
+        openApplication();
+
+    } catch {
+
+        token = "";
+        currentUser = null;
+
+        localStorage.removeItem("pb_token");
+        localStorage.removeItem("pb_user");
+
+        setMode("login");
+
+    }
+
+}
+
+start();
+
+</script>
+
+</body>
+</html>
